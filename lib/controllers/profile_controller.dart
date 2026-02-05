@@ -105,9 +105,9 @@ class ProfileController extends GetxController {
         update(); // notify UI to update
       } else {
         // in most cases, the user token has expired
-        SnackbarUtils.showSnackbar(title: 'Oh no! 😢', message: "Your session has expired. Please login.", contentType: ContentType.failure);
-        Get.offAllNamed('/login');      // remove all routes and redirect user to login screen
-        logger.warning(response.body);    // log the error in terminal
+        // SnackbarUtils.showSnackbar(title: 'Oh no! 😢', message: "Your session has expired. Please login.", contentType: ContentType.failure);
+        // Get.offAllNamed('/login');      // remove all routes and redirect user to login screen
+        // logger.warning(response.body);    // log the error in terminal
       }
     } catch (e) {
       logger.shout('[EXCEPTION]: $e');

@@ -24,7 +24,53 @@ class RideService extends GetConnect  {
     // if (response.status.hasError) {
     //   return Future.error(response.statusText ?? "Error fetching rides");
     // } else {
-      return (response.body as List).map((ride) => Ride.fromJson(ride)).toList();
+      return ([
+        {
+          "id": "ride_001",
+          "driver_name": "Ahmed Khan",
+          "driver_profile_image": "https://example.com/images/drivers/ahmed.jpg",
+          "vehicle_type": "Sedan",
+          "vehicle_model": "Toyota Corolla",
+          "vehicle_plate": "LEB-1234",
+          "available_seats": 2,
+          "departure_location": "DHA Phase 6, Lahore",
+          "destination": "Gulberg, Lahore",
+          "departure_time": "2026-01-02T09:30:00",
+          "price_per_seat": 500,
+          "passengers": [
+            {
+              "name": "Ali Raza",
+              "profile_image": "https://example.com/images/passengers/ali.jpg",
+              "departure_location": "Defence Mor, Lahore"
+            },
+            {
+              "name": "Usman Tariq",
+              "profile_image": "https://example.com/images/passengers/usman.jpg",
+              "departure_location": "Khayaban-e-Ittehad, Lahore"
+            }
+          ]
+        },
+        {
+          "id": "ride_002",
+          "driver_name": "Bilal Ahmed",
+          "driver_profile_image": "https://example.com/images/drivers/bilal.jpg",
+          "vehicle_type": "Hatchback",
+          "vehicle_model": "Suzuki Swift",
+          "vehicle_plate": "ISB-5678",
+          "available_seats": 3,
+          "departure_location": "F-10 Markaz, Islamabad",
+          "destination": "Blue Area, Islamabad",
+          "departure_time": "2026-01-02T18:00:00",
+          "price_per_seat": 350,
+          "passengers": [
+            {
+              "name": "Hassan Ali",
+              "profile_image": "https://example.com/images/passengers/hassan.jpg",
+              "departure_location": "G-9, Islamabad"
+            }
+          ]
+        }
+      ] as List).map((ride) => Ride.fromJson(ride)).toList();
     // }
   }
   

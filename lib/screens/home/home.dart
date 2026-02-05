@@ -1,8 +1,10 @@
 import 'package:flutter/material.dart';
+import 'package:get/get.dart';
 import 'package:line_icons/line_icons.dart';
 import 'package:ride_share/common/widgets/appbar.dart';
 import 'package:ride_share/screens/home/components/available_rides.dart';
 import 'package:ride_share/screens/home/components/scheduled_rides_card.dart';
+import 'package:ride_share/screens/signup/components/signup_form.dart';
 import 'package:ride_share/utils/constants/colors.dart';
 
 
@@ -35,7 +37,9 @@ class _HomeState extends State<Home> with SingleTickerProviderStateMixin {
       body: homeBody(context),
       floatingActionButton: FloatingActionButton(
         tooltip: 'Share your ride',
-        onPressed: () {},
+        onPressed: () {
+          Get.toNamed('/signup');
+        },
         child: Icon(
           LineIcons.shareSquareAlt,
           color: kIconLightColor,
