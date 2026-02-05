@@ -38,7 +38,7 @@ class _HomeState extends State<Home> with SingleTickerProviderStateMixin {
       floatingActionButton: FloatingActionButton(
         tooltip: 'Share your ride',
         onPressed: () {
-          Get.toNamed('/signup');
+          Get.toNamed('/add-ride');
         },
         child: Icon(
           LineIcons.shareSquareAlt,
