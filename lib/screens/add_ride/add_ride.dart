@@ -1,8 +1,8 @@
 import 'package:awesome_snackbar_content/awesome_snackbar_content.dart';
 import 'package:flutter/material.dart';
 
+import '../../common/widgets/app_text_field.dart';
 import '../../common/widgets/custom_snackbar.dart';
-import 'components/location_field.dart';
 import 'components/time_tile.dart';
 
 
@@ -93,18 +93,46 @@ class _AddRideScreenState extends State<AddRideScreen> {
           child: ListView(
             padding: const EdgeInsets.all(16),
             children: [
-              LocationField(
+              AppTextField(
                 controller: pickupController,
                 label: 'Pickup Location',
                 icon: Icons.my_location,
               ),
               const SizedBox(height: 16),
-              LocationField(
+              AppTextField(
                 controller: dropoffController,
                 label: 'Drop-off Location',
                 icon: Icons.location_on,
               ),
               const SizedBox(height: 16),
+
+              /*TextFormField(
+                controller: routeController,
+                maxLines: 4,
+                minLines: 3,
+                style: const TextStyle(
+                  fontSize: 15,
+                  fontWeight: FontWeight.w500,
+                ),
+                decoration: InputDecoration(
+                  border: OutlineInputBorder(
+                    borderRadius: BorderRadius.all(
+                      Radius.circular(12.0),
+                    ),
+                  ),
+                  floatingLabelBehavior: FloatingLabelBehavior.auto,
+                  labelText: "Route details (e.g. via main marghalla road, Marghalla avenue )",
+                  hintText: "Enter your last name",
+                  prefixIcon: Padding(
+                    padding: EdgeInsets.only(left: 4.0),
+                    child: Icon(Icons.alt_route),
+                  ),
+                ),
+                validator: (value) =>
+                value == null || value.isEmpty ? 'Please enter route details' : null,
+              ),*/
+
+
               TextFormField(
                 controller: routeController,
                 maxLines: 4,
@@ -129,16 +157,17 @@ class _AddRideScreenState extends State<AddRideScreen> {
                   ),
 
                   border: OutlineInputBorder(
-                    borderRadius: BorderRadius.circular(16),
-                    borderSide: BorderSide.none,
-                  ),
-
-                  enabledBorder: OutlineInputBorder(
-                    borderRadius: BorderRadius.circular(16),
-                    borderSide: BorderSide(
-                      color: Colors.grey.shade300,
+                    borderRadius: BorderRadius.all(
+                      Radius.circular(16.0),
                     ),
                   ),
+
+                  // enabledBorder: OutlineInputBorder(
+                  //   borderRadius: BorderRadius.circular(16),
+                  //   borderSide: BorderSide(
+                  //     color: Colors.grey.shade300,
+                  //   ),
+                  // ),
 
                   focusedBorder: OutlineInputBorder(
                     borderRadius: BorderRadius.circular(16),
