@@ -49,6 +49,7 @@ class SignupForm extends StatelessWidget {
             // Obx to show error message if any
             Obx(
               () {
+                print('i m pressed');
                 if (signupController.errorMessage.isNotEmpty) {
                   /* 
                     Unhandled Exception: visitChildElements() called during build. 
@@ -75,8 +76,10 @@ class SignupForm extends StatelessWidget {
                       ),
                     );
                   });
+                  print('i m pressed in if');
                 } else {
-                  Get.closeCurrentSnackbar();
+                  print('i m pressed in else');
+                  // Get.closeCurrentSnackbar();
                 }
 
                 return SizedBox.shrink();
@@ -84,7 +87,7 @@ class SignupForm extends StatelessWidget {
             ),
 
             // Signup Button
-            signupBtn()
+             signupBtn()
           ],
         ),
       ),

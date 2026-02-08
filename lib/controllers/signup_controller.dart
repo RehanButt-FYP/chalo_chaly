@@ -73,13 +73,13 @@ class SignupController extends GetxController {
     }
 
     // if form validation is valid, create a user account
-    final signupData = await AuthController.signup(firstName, lastName, username, email, mobileNumber, selectedGender.value, password, selectedImage.value);
+    // final signupData = await AuthController.signup(firstName, lastName, username, email, mobileNumber, selectedGender.value, password, selectedImage.value);
 
-    logger.info('[SIGNUP DATA]: $signupData');
-    if (signupData != null) {
+    // logger.info('[SIGNUP DATA]: $signupData');
+    if (true/*signupData != null*/) {
       SnackbarUtils.showSnackbar(title: 'Wohoo! 🥳🥳', message: 'Account created successfully!', contentType: ContentType.success);
       isLoading(false);
-      Get.offNamed('/login');
+      Get.offNamed('/add-car-detail');
 
     } else {
       SnackbarUtils.showSnackbar(title: 'Oh snap! 😵', message: 'Something went wrong. Please try again.', contentType: ContentType.failure);

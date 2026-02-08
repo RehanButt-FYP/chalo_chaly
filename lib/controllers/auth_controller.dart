@@ -2,6 +2,9 @@ import 'dart:async';
 import 'dart:convert';
 import 'dart:io';
 import 'package:awesome_snackbar_content/awesome_snackbar_content.dart';
+import 'package:cloud_firestore/cloud_firestore.dart';
+import 'package:firebase_auth/firebase_auth.dart';
+import 'package:firebase_storage/firebase_storage.dart';
 import 'package:flutter_dotenv/flutter_dotenv.dart';
 import 'package:get/get.dart';
 import 'package:http/http.dart' as http;
@@ -54,78 +57,99 @@ class AuthController {
   }
 
 
-  // method to create an account for a user
-  static Future<Map<String, dynamic>?> signup(String firstName, String lastName, String username, String email, String mobileNumber, String gender, String password, File? profileImage) async {
-    await dotenv.load();    // load .env file
-    final uri = Uri.parse(ApiConstants.signup);
-    final request = http.MultipartRequest('POST', uri);
-    var isLoading = false.obs;
-
-    // Send form data in request body
-    request.fields['first_name'] = firstName;
-    request.fields['last_name'] = lastName;
-    request.fields['username'] = username;
-    request.fields['mobile_number'] = mobileNumber;
-    request.fields['email'] = email;
-    request.fields['gender'] = gender;
-    request.fields['password'] = password;
-
-    // Add image if selected
-    if (profileImage != null) {
-      String extension = profileImage.path.split('.').last.toLowerCase();     // Get the image file extension
-      String mimeType;   // Determine the correct MIME type
-      
-      if (extension == 'jpg' || extension == 'jpeg') {
-        mimeType = 'jpeg';
-      } else if (extension == 'png') {
-        mimeType = 'png';
-      } else {
-        throw Exception('Unsupported file format');
-      }
-
-      request.files.add(await http.MultipartFile.fromPath(
-        'profile_image',
-        profileImage.path,
-        contentType: MediaType('image', mimeType),
-      ));
-    }
+  static Future<Map<String, dynamic>?> signup(
+      String firstName,
+      String lastName,
+      String username,
+      String email,
+      String mobileNumber,
+      String gender,
+      String password,
+      File? profileImage,
+      ) async {
 
     try {
-      final response = await request.send().timeout(Duration(minutes: 3));
-      final responseData = await response.stream.bytesToString();
-      
-      if (response.statusCode == 201) {
-        SnackbarUtils.showSnackbar(title: 'Wohoo! 🥳🥳', message: "Account created successfully!", contentType: ContentType.success);
-        return json.decode(responseData);
 
-      
-      } else {
-        logger.severe('[STATUS CODE]: HTTP ${response.statusCode} ${response.reasonPhrase}');   // show log for debugging
-        SnackbarUtils.showSnackbar(title: 'Oh no! 😢', message: "Couldn't create an account for you. Please try again later.", contentType: ContentType.failure);
+      /// 🔥 Step 1 — Create user in Firebase Auth
+      UserCredential userCredential =
+      await FirebaseAuth.instance.createUserWithEmailAndPassword(
+        email: email.trim(),
+        password: password.trim(),
+      );
 
-        // use try ... catch block to display response data
-        try {
-          // final responseBody = json.decode(responseData);
-          // print('Decoded Response: $responseBody'); 
+      User? user = userCredential.user;
 
-          // response JSON data, status code and status message, e.g. NOT_FOUND, CREATED or UNAUTHORIZED
-          throw Exception('Response: $responseData | Status code: ${response.statusCode}_${response.reasonPhrase}');
-          
-        } catch (err) {
-          throw Exception('Failed to parse error response: $err');    // if response couldn't be parsed
-        }
+      if (user == null) {
+        throw Exception("User creation failed");
       }
-    } on TimeoutException catch(timeoutError) {
-      isLoading(false);
-      throw Exception('$timeoutError');
-    } on http.ClientException catch(e) {
-      throw Exception('$e');
-    } catch (error) {
-      logger.shout('[Signup Error]: $error');
-      Exception('[ERROR]: $error');
+
+      String? imageUrl;
+
+      /// 🔥 Step 2 — Upload Profile Image to Firebase Storage
+      if (profileImage != null) {
+        final ref = FirebaseStorage.instance
+            .ref()
+            .child('users')
+            .child(user.uid)
+            .child('profile.jpg');
+
+        await ref.putFile(profileImage);
+        imageUrl = await ref.getDownloadURL();
+      }
+
+      /// 🔥 Step 3 — Prepare User Data
+      Map<String, dynamic> userData = {
+        "uid": user.uid,
+        "first_name": firstName,
+        "last_name": lastName,
+        "username": username,
+        "email": email,
+        "mobile_number": mobileNumber,
+        "gender": gender,
+        "profile_image": imageUrl ?? "",
+        "created_at": FieldValue.serverTimestamp(),
+      };
+
+      /// 🔥 Step 4 — Save Data to Firestore
+      await FirebaseFirestore.instance
+          .collection("users")
+          .doc(user.uid)   // you can also use email if you want
+          .set(userData);
+
+      /// 🔥 Step 5 — Success Snackbar
+      SnackbarUtils.showSnackbar(
+        title: 'Wohoo! 🥳🥳',
+        message: "Account created successfully!",
+        contentType: ContentType.success,
+      );
+
+      return userData;
+
+    }
+
+    /// ❌ Firebase Auth Errors
+    on FirebaseAuthException catch (e) {
+
+      String message = "Signup failed";
+
+      if (e.code == 'email-already-in-use') {
+        message = "Email already registered";
+      } else if (e.code == 'weak-password') {
+        message = "Password is too weak";
+      }
+
+      SnackbarUtils.showSnackbar(
+        title: 'Oh no! 😢',
+        message: message,
+        contentType: ContentType.failure,
+      );
+
       return null;
-    } finally {
-      Get.offNamed('/signup');
+    }
+
+    catch (e) {
+      logger.shout('[Signup Error]: $e');
+      return null;
     }
   }
 
